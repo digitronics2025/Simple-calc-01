@@ -1,5 +1,7 @@
 package app.digitronics.simplecalc
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.graphics.Bitmap
 import android.view.KeyEvent
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -15,6 +17,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import java.io.File
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -104,8 +107,39 @@ class MainActivityTest {
         screenshot("landscape")
     }
 
+    @Test
+    fun copiesAndPastes() {
+        val clipboard = compose.activity.getSystemService(ClipboardManager::class.java)
+        tap("2", "Minus", "5", "Equals", "Copy")
+        assertEquals("-3", clipboard.primaryClip!!.getItemAt(0).text)
+        compose.onNodeWithContentDescription("Copied").assertExists()
+        clipboard.setPrimaryClip(ClipData.newPlainText("", "2 490,50 DH"))
+        tap("Paste", "Multiply", "2")
+        assertShown("2490.50 × 2")
+        assertShown("4981")
+        clipboard.setPrimaryClip(ClipData.newPlainText("", "hello"))
+        tap("Paste")
+        compose.onNodeWithContentDescription("No number to paste").assertExists()
+        assertShown("4981")
+    }
+
+    @Test
+    fun usesAndClearsTheHistory() {
+        tap("1", "Divide", "3", "Equals", "2", "Plus", "2", "Equals", "3", "Multiply", "History")
+        screenshot("history")
+        tap("Use 0.333333333333, from 1 ÷ 3")
+        compose.activityRule.scenario.recreate()
+        assertShown("3 × 0.333333333333")
+        tap("Equals", "History")
+        compose.onNodeWithContentDescription("Use 1, from 3 × 0.333333333333").assertExists()
+        assertEquals(3, History(compose.activity).load().size)
+        tap("Clear history", "Press again to clear")
+        assertShown("Finished calculations appear here.")
+        assertEquals(0, History(compose.activity).load().size)
+    }
+
     private fun checkKeySizes() {
         val keys = compose.onAllNodes(hasClickAction())
-        repeat(19) { keys[it].assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp) }
+        repeat(22) { keys[it].assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp) }
     }
 }

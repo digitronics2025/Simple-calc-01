@@ -52,7 +52,12 @@ npm run typecheck  # TypeScript
 | `+` `-` `*` `/` | Operators |
 | `Enter` or `=` | Equals |
 | `Backspace` | Delete the last digit |
-| `Escape` | Clear |
+| `Escape` | Clear, or close the history |
+| `Ctrl+C` | Copy the result |
+| `Ctrl+V` | Paste a number |
+
+Copied numbers may use spaces, commas or points and a currency, such as `1 234,56` or
+`2 490 DH`. A single comma or point is the decimal mark, so `1,234` is 1.234.
 
 ## Layout
 

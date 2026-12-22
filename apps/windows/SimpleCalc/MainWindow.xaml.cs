@@ -12,11 +12,20 @@ namespace SimpleCalc
 {
     public partial class MainWindow : Window
     {
+        private const string ClearHistoryLabel = "Clear history";
+
         private readonly Calculator calculator = new Calculator();
+        private readonly History history = new History(History.DefaultFile);
+        private readonly DispatcherTimer messageTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
 
         public MainWindow()
         {
             InitializeComponent();
+            messageTimer.Tick += (_, _) =>
+            {
+                messageTimer.Stop();
+                MessageText.Text = "";
+            };
             Render();
         }
 
@@ -44,13 +53,28 @@ namespace SimpleCalc
         protected override void OnPreviewKeyDown(KeyEventArgs e)
         {
             base.OnPreviewKeyDown(e);
-            if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.C)
+            if (Keyboard.Modifiers == ModifierKeys.Control)
             {
+                Action? shortcut = e.Key switch
+                {
+                    Key.C => CopyShownResult,
+                    Key.V => PasteFromClipboard,
+                    Key.H => () => ShowHistory(!IsHistoryOpen),
+                    _ => null,
+                };
+                if (shortcut == null) return;
                 e.Handled = true;
-                CopyResult();
+                shortcut();
                 return;
             }
             if ((Keyboard.Modifiers & ~ModifierKeys.Shift) != ModifierKeys.None) return;
+            if (IsHistoryOpen && e.Key == Key.Enter) return; // Chooses from the history.
+            if (IsHistoryOpen && e.Key == Key.Escape)
+            {
+                e.Handled = true;
+                ShowHistory(false);
+                return;
+            }
             char? key = e.Key switch
             {
                 Key.Enter => '=',
@@ -81,8 +105,10 @@ namespace SimpleCalc
 
         private void Press(char key)
         {
+            ShowHistory(false);
             bool wasError = calculator.GetDisplay().IsError;
             if (!calculator.Press(key)) return;
+            if (key == '=' && calculator.Finished is Calculation finished) history.Add(finished);
             Render();
             Announce(key, wasError);
         }
@@ -92,7 +118,7 @@ namespace SimpleCalc
             Display display = calculator.GetDisplay();
             ExpressionText.Text = display.Expression;
             ResultText.Text = display.Result;
-            ResultText.FontSize = display.IsError ? 24 : display.Result.Length <= 9 ? 46 : display.Result.Length <= 14 ? 34 : 25;
+            ResultText.FontSize = display.IsError ? 22 : display.Result.Length <= 9 ? 46 : display.Result.Length <= 14 ? 34 : 25;
             ResultText.SetResourceReference(TextBlock.ForegroundProperty, display.IsError ? "Error" : "Text");
             // Keep the latest digits in view when a line is wider than the window.
             Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
@@ -111,24 +137,130 @@ namespace SimpleCalc
                 : key == Calculator.Clear ? "cleared"
                 : wasError ? display.Result
                 : "";
+            Speak(text);
+        }
+
+        private void Speak(string text)
+        {
             Announcer.Text = text;
             if (text.Length == 0) return;
             UIElementAutomationPeer.CreatePeerForElement(Announcer)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
         }
 
-        private void CopyResult()
+        /// <summary>Shows a short confirmation next to the tools, and says it.</summary>
+        private void Say(string message)
+        {
+            messageTimer.Stop();
+            MessageText.Text = message;
+            messageTimer.Start();
+            Speak(message);
+        }
+
+        private void OnCopyClick(object sender, RoutedEventArgs e) => CopyShownResult();
+
+        private void OnPasteClick(object sender, RoutedEventArgs e) => PasteFromClipboard();
+
+        private void OnHistoryClick(object sender, RoutedEventArgs e) => ShowHistory(!IsHistoryOpen);
+
+        private void OnCopyRowClick(object sender, RoutedEventArgs e) => Copy(CalculationOf(sender).Result);
+
+        private void OnUseRowClick(object sender, RoutedEventArgs e)
+        {
+            calculator.Recall(CalculationOf(sender).Value);
+            ShowHistory(false);
+            Render();
+            Speak(CalculationOf(sender).Result);
+        }
+
+        private void OnClearHistoryClick(object sender, RoutedEventArgs e)
+        {
+            // A second press confirms, because clearing cannot be undone.
+            if (Equals(ClearHistoryButton.Content, ClearHistoryLabel))
+            {
+                ClearHistoryButton.Content = "Press again to clear";
+                return;
+            }
+            history.Clear();
+            RenderHistory();
+            HistoryButton.Focus();
+            Say("History cleared");
+        }
+
+        private static Calculation CalculationOf(object sender) => (Calculation)((FrameworkElement)sender).DataContext;
+
+        private bool IsHistoryOpen => HistoryPanel.Visibility == Visibility.Visible;
+
+        private void ShowHistory(bool open)
+        {
+            if (open == IsHistoryOpen) return;
+            bool hadFocus = HistoryPanel.IsKeyboardFocusWithin;
+            HistoryPanel.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+            // Hidden, not collapsed, so that the window layout stays the same.
+            Keypad.Visibility = open ? Visibility.Hidden : Visibility.Visible;
+            HistoryButton.Content = open ? "Keypad" : "History";
+            if (open)
+            {
+                RenderHistory();
+                HistoryScroll.ScrollToTop();
+                HistoryButton.Focus();
+            }
+            else if (hadFocus)
+            {
+                HistoryButton.Focus();
+            }
+        }
+
+        private void RenderHistory()
+        {
+            bool isEmpty = history.Entries.Count == 0;
+            HistoryList.ItemsSource = history.Entries;
+            HistoryEmptyText.Visibility = isEmpty ? Visibility.Visible : Visibility.Collapsed;
+            ClearHistoryButton.Visibility = isEmpty ? Visibility.Collapsed : Visibility.Visible;
+            ClearHistoryButton.Content = ClearHistoryLabel;
+        }
+
+        private void CopyShownResult()
         {
             Display display = calculator.GetDisplay();
-            if (display.IsError || display.Result.Length == 0) return;
+            if (display.IsError || display.Result.Length == 0) Say("Nothing to copy");
+            else Copy(display.Result);
+        }
+
+        /// <summary>Copies a plain minus, so the number can be pasted into a spreadsheet.</summary>
+        private void Copy(string number)
+        {
             try
             {
-                // A plain minus, so the number can be pasted into a spreadsheet.
-                Clipboard.SetText(display.Result.Replace('−', '-'));
+                Clipboard.SetText(number.Replace('−', '-'));
+                Say("Copied");
             }
             catch (ExternalException)
             {
-                // Another program is holding the clipboard. The user can press again.
+                // Another program is holding the clipboard.
+                Say("Could not copy");
             }
+        }
+
+        private void PasteFromClipboard()
+        {
+            string text;
+            try
+            {
+                text = Clipboard.GetText();
+            }
+            catch (ExternalException)
+            {
+                Say("Could not paste");
+                return;
+            }
+            if (!calculator.Paste(text))
+            {
+                Say("No number to paste");
+                return;
+            }
+            ShowHistory(false);
+            Render();
+            Say("Pasted");
         }
     }
 }

@@ -14,6 +14,7 @@ import {
   parseDecimal,
   subtract,
 } from './decimal';
+import { numberFromText } from './paste';
 
 export type Operator = '+' | '-' | '*' | '/';
 export type Digit = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9';
@@ -217,6 +218,40 @@ export function press(state: CalcState, key: Key): CalcState {
   }
   return state;
 }
+
+/** The state new input goes into: a finished calculation starts over. */
+const forInput = (state: CalcState): CalcState =>
+  state.evaluated !== null || state.error !== null ? createState() : state;
+
+/**
+ * Puts a copied number in place of the number being entered. Returns the same
+ * state when the text is not one number or has too many digits.
+ */
+export function paste(state: CalcState, text: string): CalcState {
+  const number = numberFromText(text);
+  if (number === null || countDigits(number) > MAX_ENTRY_DIGITS) return state;
+  return withEntry(forInput(state), { kind: 'typed', text: number });
+}
+
+/** Puts an earlier result, at full precision, in place of the number being entered. */
+export function recall(state: CalcState, value: Decimal): CalcState {
+  return withEntry(forInput(state), { kind: 'value', value });
+}
+
+/** A finished calculation, for the history. */
+export interface Calculation {
+  readonly expression: string;
+  readonly value: Decimal;
+}
+
+/** The calculation just finished by `=`, or null. */
+export function finishedCalculation(state: CalcState): Calculation | null {
+  if (state.evaluated === null || state.entry.kind !== 'value') return null;
+  return { expression: state.evaluated, value: state.entry.value };
+}
+
+/** A value as shown on the result line. */
+export const resultText = (value: Decimal): string => numberText(formatDecimal(value));
 
 /** What the two display lines should show for a state. */
 export function getDisplay(state: CalcState): Display {

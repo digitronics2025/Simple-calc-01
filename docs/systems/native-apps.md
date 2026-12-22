@@ -30,7 +30,9 @@ Colours and labels are also copied by hand: `src/styles.css` to `Theme.cs` and
 
 ## Differences from the web app
 
-- Windows: Ctrl+C copies the result, with a plain minus sign.
+- Windows: Ctrl+H opens the history, which is kept in
+  `%LOCALAPPDATA%\Simple Calc\history.tsv` and removed when the app is uninstalled.
+- Android: the history is in the app's private storage and is not backed up.
 - Windows: a Windows contrast theme replaces the colours.
 - Android: the calculation survives rotation and Android closing the app in the
   background. Keys give a light vibration when the phone has that turned on.
@@ -42,7 +44,7 @@ Windows, on Windows or Linux with the .NET SDK 10 and NSIS, from `apps/windows`:
 ```sh
 dotnet test SimpleCalc.Tests
 dotnet build SimpleCalc -c Release
-mkdir -p out && makensis -WX -DVERSION=1.0.0 installer.nsi   # out/SimpleCalc-Setup-1.0.0.exe
+mkdir -p out && makensis -WX -DVERSION=1.1.0 installer.nsi   # out/SimpleCalc-Setup-1.1.0.exe
 ```
 
 Android, with JDK 21 and `ANDROID_HOME` set, from `apps/android`:

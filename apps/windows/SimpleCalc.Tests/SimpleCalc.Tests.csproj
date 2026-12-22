@@ -6,6 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../SimpleCalc/Calc/*.cs" LinkBase="Calc" />
+    <Compile Include="../SimpleCalc/History.cs" Link="History.cs" />
     <None Include="../../../test/shared/calculator-cases.tsv" Link="calculator-cases.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>

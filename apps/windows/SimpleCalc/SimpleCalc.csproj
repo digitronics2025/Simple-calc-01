@@ -12,7 +12,7 @@
     <RootNamespace>SimpleCalc</RootNamespace>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Product>Simple Calc</Product>
     <AssemblyTitle>Simple Calc</AssemblyTitle>
     <Description>A small calculator with exact decimal arithmetic. Works offline.</Description>

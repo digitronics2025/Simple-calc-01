@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:SimpleCalc"
         Title="Simple Calc"
-        Width="360" Height="560" MinWidth="280" MinHeight="420"
+        Width="360" Height="600" MinWidth="310" MinHeight="490"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Window}"
         FontFamily="Segoe UI"
@@ -86,6 +86,35 @@
             <Setter Property="HoverForeground" Value="{DynamicResource EqualsHoverText}" />
             <Setter Property="FontSize" Value="26" />
         </Style>
+        <!-- A text button. -->
+        <Style x:Key="Tool" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource OperatorText}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="MinHeight" Value="40" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Face" CornerRadius="10" Padding="10,0" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Face" Property="Background" Value="{DynamicResource KeyHover}" />
+                                <Setter Property="Foreground" Value="{DynamicResource ToolHoverText}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ClearTool" TargetType="Button" BasedOn="{StaticResource Tool}">
+            <Setter Property="Foreground" Value="{DynamicResource Clear}" />
+        </Style>
+        <Style x:Key="HistoryRow" TargetType="Button" BasedOn="{StaticResource Tool}">
+            <Setter Property="Foreground" Value="{DynamicResource Text}" />
+        </Style>
         <!-- One line of the display. Long numbers scroll sideways. -->
         <Style TargetType="ScrollViewer">
             <Setter Property="HorizontalScrollBarVisibility" Value="Hidden" />
@@ -101,20 +130,28 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <ScrollViewer x:Name="ExpressionScroll" Grid.Row="0" Height="32" AutomationProperties.Name="Expression">
+        <DockPanel Grid.Row="0">
+            <Button x:Name="HistoryButton" Style="{StaticResource Tool}" Content="History" ToolTip="Ctrl+H" Click="OnHistoryClick" />
+            <Button DockPanel.Dock="Right" Style="{StaticResource Tool}" Content="Paste" ToolTip="Ctrl+V" Click="OnPasteClick" />
+            <Button DockPanel.Dock="Right" Style="{StaticResource Tool}" Content="Copy" ToolTip="Ctrl+C" Click="OnCopyClick" />
+            <TextBlock x:Name="MessageText" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       FontSize="13" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource MutedText}" />
+        </DockPanel>
+        <ScrollViewer x:Name="ExpressionScroll" Grid.Row="1" Height="32" AutomationProperties.Name="Expression">
             <TextBlock x:Name="ExpressionText" HorizontalAlignment="Right" VerticalAlignment="Center"
                        FontSize="17" Foreground="{DynamicResource MutedText}" />
         </ScrollViewer>
-        <ScrollViewer x:Name="ResultScroll" Grid.Row="1" Height="68" AutomationProperties.Name="Result">
+        <ScrollViewer x:Name="ResultScroll" Grid.Row="2" Height="68" AutomationProperties.Name="Result">
             <TextBlock x:Name="ResultText" HorizontalAlignment="Right" VerticalAlignment="Center"
                        FontWeight="SemiBold" />
         </ScrollViewer>
         <!-- Spoken by screen readers only: results, errors and clearing. -->
-        <TextBlock x:Name="Announcer" Grid.Row="1" Width="1" Height="1" Opacity="0" IsHitTestVisible="False"
+        <TextBlock x:Name="Announcer" Grid.Row="2" Width="1" Height="1" Opacity="0" IsHitTestVisible="False"
                    HorizontalAlignment="Left" VerticalAlignment="Top" AutomationProperties.LiveSetting="Polite" />
-        <Grid x:Name="Keypad" Grid.Row="2" Margin="0,8,0,0">
+        <Grid x:Name="Keypad" Grid.Row="3" Margin="0,8,0,0">
             <Grid.RowDefinitions>
                 <RowDefinition />
                 <RowDefinition />
@@ -148,5 +185,35 @@
             <local:KeyButton Grid.Row="4" Grid.Column="2" Key="." Content="." AutomationProperties.Name="Decimal point" />
             <local:KeyButton Grid.Row="4" Grid.Column="3" Key="=" Content="=" AutomationProperties.Name="Equals" Style="{StaticResource EqualsKey}" />
         </Grid>
+        <!-- Shown in place of the keypad. Each row uses or copies one result. -->
+        <DockPanel x:Name="HistoryPanel" Grid.Row="3" Margin="0,8,0,0" Visibility="Collapsed">
+            <Button x:Name="ClearHistoryButton" DockPanel.Dock="Bottom" HorizontalAlignment="Center"
+                    Style="{StaticResource ClearTool}" Content="Clear history" Click="OnClearHistoryClick" />
+            <Grid>
+                <TextBlock x:Name="HistoryEmptyText" Text="Finished calculations appear here." FontSize="14"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource MutedText}" />
+                <ScrollViewer x:Name="HistoryScroll" Style="{x:Null}" Focusable="False"
+                              VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
+                    <ItemsControl x:Name="HistoryList" AutomationProperties.Name="History">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="4,2">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource Tool}" Content="Copy" Click="OnCopyRowClick"
+                                            AutomationProperties.Name="{Binding Result, StringFormat=Copy {0}}" />
+                                    <Button Style="{StaticResource HistoryRow}" HorizontalContentAlignment="Right" Click="OnUseRowClick"
+                                            AutomationProperties.Name="{Binding UseLabel}">
+                                        <StackPanel Margin="0,6">
+                                            <TextBlock Text="{Binding Expression, StringFormat='{}{0} ='}" FontSize="13" FontWeight="Normal"
+                                                       TextAlignment="Right" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Result}" FontSize="19" TextAlignment="Right" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Button>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </DockPanel>
     </Grid>
 </Window>

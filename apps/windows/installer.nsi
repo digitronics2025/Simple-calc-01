@@ -69,5 +69,9 @@ Section "Uninstall"
   Delete "$INSTDIR\SimpleCalc.exe"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"
+  ; The calculation history.
+  Delete "$LOCALAPPDATA\Simple Calc\history.tsv"
+  Delete "$LOCALAPPDATA\Simple Calc\history.tsv.new"
+  RMDir "$LOCALAPPDATA\Simple Calc"
   DeleteRegKey HKCU "${UNINSTALL_KEY}"
 SectionEnd

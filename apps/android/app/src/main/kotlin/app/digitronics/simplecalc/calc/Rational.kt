@@ -57,6 +57,9 @@ class Rational private constructor(private val n: BigInteger, private val d: Big
         }
     }
 
+    /** Exact text form "n/d", read back by [deserialize]. */
+    fun serialize(): String = "$n/$d"
+
     companion object {
         val ZERO = Rational(BigInteger.ZERO, BigInteger.ONE)
 
@@ -65,6 +68,9 @@ class Rational private constructor(private val n: BigInteger, private val d: Big
             val decimals = text.substringAfter('.', "").length
             return fraction(BigInteger(text.replace(".", "")), pow10(decimals))
         }
+
+        fun deserialize(text: String): Rational =
+            fraction(BigInteger(text.substringBefore('/')), BigInteger(text.substringAfter('/')))
 
         private fun fraction(n: BigInteger, d: BigInteger): Rational {
             if (d.signum() == 0) throw ArithmeticException("Division by zero")

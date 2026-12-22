@@ -19,6 +19,23 @@ namespace SimpleCalc.Calc
         public bool IsError { get; }
     }
 
+    /// <summary>A finished calculation, for the history.</summary>
+    public sealed class Calculation
+    {
+        public Calculation(string expression, Rational value)
+        {
+            Expression = expression;
+            Value = value;
+        }
+
+        public string Expression { get; }
+        public Rational Value { get; }
+        public string Result => Calculator.Shown(Value.ToString());
+
+        /// <summary>What a screen reader says for the button that uses the result.</summary>
+        public string UseLabel => "Use " + Result + ", from " + Expression;
+    }
+
     /// <summary>
     /// The calculator's rules, with no user interface. It behaves exactly like
     /// src/calc/engine.ts; the shared cases in test/shared prove it.
@@ -74,7 +91,8 @@ namespace SimpleCalc.Calc
             }
             if (isEntry)
             {
-                if (carried != null) Reset();
+                StartInput();
+                carried = null; // A digit replaces a result taken from the history.
                 return PressEntry(key);
             }
             switch (key)
@@ -93,6 +111,38 @@ namespace SimpleCalc.Calc
                 default:
                     return false;
             }
+        }
+
+        /// <summary>The calculation just finished by "=", or null.</summary>
+        public Calculation? Finished =>
+            evaluated != null && carried != null ? new Calculation(evaluated, carried) : null;
+
+        /// <summary>
+        /// Puts a copied number in place of the number being entered. Returns
+        /// false when the text is not one number or has too many digits.
+        /// </summary>
+        public bool Paste(string text)
+        {
+            string? number = PastedNumber.Read(text);
+            if (number == null || number.Count(IsDigit) > MaxEntryDigits) return false;
+            StartInput();
+            carried = null;
+            typed = number;
+            return true;
+        }
+
+        /// <summary>Puts an earlier result, at full precision, in place of the number being entered.</summary>
+        public void Recall(Rational value)
+        {
+            StartInput();
+            carried = value;
+            typed = "";
+        }
+
+        /// <summary>New input after a finished calculation or an error starts over.</summary>
+        private void StartInput()
+        {
+            if (evaluated != null) Reset();
         }
 
         public Display GetDisplay()
@@ -195,8 +245,9 @@ namespace SimpleCalc.Calc
         {
             if (carried != null)
             {
-                // A result is not editable text: backspace clears it to zero.
-                Reset();
+                // A result is not editable text: backspace removes all of it.
+                carried = null;
+                evaluated = null;
                 return true;
             }
             if (typed.Length == 0) return false;
@@ -260,7 +311,7 @@ namespace SimpleCalc.Calc
         private static bool IsDigit(char c) => c >= '0' && c <= '9';
 
         /// <summary>A typographic minus in front of negative numbers.</summary>
-        private static string Shown(string number) => number.StartsWith("-", StringComparison.Ordinal) ? "−" + number.Substring(1) : number;
+        internal static string Shown(string number) => number.StartsWith("-", StringComparison.Ordinal) ? "−" + number.Substring(1) : number;
 
         private static string Symbol(char op)
         {

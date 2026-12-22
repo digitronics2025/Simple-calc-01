@@ -13,8 +13,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // Must go up with every release that is installed on a phone.
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
     }
 
     buildTypes {
@@ -30,7 +30,7 @@ android {
     dependenciesInfo.includeInApk = false
     lint.warningsAsErrors = true
     lint.disable += setOf("AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable", "OldTargetApi")
-    // The app stores nothing, so there is no data to write backup rules for.
+    // allowBackup="false" already keeps the history on the phone.
     lint.disable += "DataExtractionRules"
 
     testOptions.unitTests {

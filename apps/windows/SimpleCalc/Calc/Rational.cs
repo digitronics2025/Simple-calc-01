@@ -51,6 +51,19 @@ namespace SimpleCalc.Calc
             return Fraction(digits, BigInteger.Pow(10, decimals));
         }
 
+        /// <summary>Exact text form "n/d", read back by <see cref="TryDeserialize"/>.</summary>
+        public string Serialize() => Digits(n) + "/" + Digits(d);
+
+        public static bool TryDeserialize(string text, out Rational? value)
+        {
+            string[] parts = text.Split('/');
+            bool valid = parts.Length == 2
+                & BigInteger.TryParse(parts[0], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out BigInteger n)
+                & BigInteger.TryParse(parts[parts.Length - 1], NumberStyles.None, CultureInfo.InvariantCulture, out BigInteger d);
+            value = valid && !d.IsZero ? Fraction(n, d) : null;
+            return value != null;
+        }
+
         public static Rational operator -(Rational x) => new Rational(-x.n, x.d);
         public static Rational operator +(Rational a, Rational b) => Fraction(a.n * b.d + b.n * a.d, a.d * b.d);
         public static Rational operator -(Rational a, Rational b) => Fraction(a.n * b.d - b.n * a.d, a.d * b.d);

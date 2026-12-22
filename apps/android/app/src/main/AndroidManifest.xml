@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- No permissions: the app cannot use the network or read anything on the phone. -->
+<!-- No permissions: the app cannot use the network. It stores only its own history. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
         android:allowBackup="false"

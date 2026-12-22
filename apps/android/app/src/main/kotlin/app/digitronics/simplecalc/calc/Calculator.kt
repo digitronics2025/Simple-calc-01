@@ -11,6 +11,11 @@ const val NEGATE = 'N'
 /** What the two display lines show. The app supplies the words for an error. */
 data class Display(val expression: String, val result: String, val isError: Boolean = false)
 
+/** A finished calculation, for the history. */
+data class Calculation(val expression: String, val value: Rational) {
+    val result: String get() = shown(value.toString())
+}
+
 /** A completed number and the operator that follows it. */
 private data class Step(val value: Rational, val text: String, val operator: Char)
 
@@ -33,11 +38,15 @@ class Calculator private constructor(
     /** True after "=" or an error, when a digit starts a new calculation. */
     val isFinished: Boolean get() = evaluated != null
 
+    /** The calculation just finished by "=", or null. */
+    val finished: Calculation?
+        get() = if (evaluated != null && carried != null) Calculation(evaluated, carried) else null
+
     val display: Display by lazy(LazyThreadSafetyMode.NONE, ::createDisplay)
 
     fun press(key: Char): Calculator = when {
         key == CLEAR -> START
-        key in '0'..'9' || key == '.' -> (if (isFinished) START else this).pressEntry(key)
+        key in '0'..'9' || key == '.' -> forInput().pressEntry(key)
         // After an error only fresh input or clearing does anything.
         failed -> if (key == BACKSPACE) START else this
         key in "+-*/" -> pressOperator(key)
@@ -46,6 +55,22 @@ class Calculator private constructor(
         key == NEGATE -> pressNegate()
         else -> this
     }
+
+    /**
+     * Puts a copied number in place of the number being entered. Returns the
+     * same state when the text is not one number or has too many digits.
+     */
+    fun paste(text: String): Calculator {
+        val number = numberFromText(text) ?: return this
+        if (number.count(Char::isDigit) > MAX_ENTRY_DIGITS) return this
+        return forInput().typing(number)
+    }
+
+    /** Puts an earlier result, at full precision, in place of the number being entered. */
+    fun recall(value: Rational) = Calculator(forInput().steps, carried = value)
+
+    /** The state new input goes into: a finished calculation starts over. */
+    private fun forInput(): Calculator = if (isFinished) START else this
 
     private fun createDisplay(): Display {
         if (failed) return Display("$evaluated =", "", isError = true)
@@ -90,8 +115,8 @@ class Calculator private constructor(
     }
 
     private fun pressBackspace(): Calculator {
-        // A result is not editable text: backspace clears it to zero.
-        if (carried != null) return START
+        // A result is not editable text: backspace removes all of it.
+        if (carried != null) return Calculator(steps)
         if (typed.isEmpty()) return this
         return typing(
             when (val text = typed.dropLast(1)) {

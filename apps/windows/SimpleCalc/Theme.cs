@@ -26,6 +26,7 @@ namespace SimpleCalc
             ("Key", "#F1F3F6", "#242A35", () => SystemColors.ControlColor),
             ("KeyHover", "#E4E8EE", "#2E3542", () => SystemColors.HighlightColor),
             ("KeyText", "#111827", "#F3F4F6", () => SystemColors.ControlTextColor),
+            ("ToolHoverText", "#1D4ED8", "#A9C5FF", () => SystemColors.HighlightTextColor),
             ("KeyHoverText", "#111827", "#F3F4F6", () => SystemColors.HighlightTextColor),
             ("Function", "#E5E8EE", "#313846", () => SystemColors.ControlColor),
             ("FunctionHover", "#D7DCE4", "#3B4354", () => SystemColors.HighlightColor),
