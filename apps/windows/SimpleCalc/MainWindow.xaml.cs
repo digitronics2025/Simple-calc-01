@@ -229,26 +229,42 @@ namespace SimpleCalc
         /// <summary>Copies a plain minus, so the number can be pasted into a spreadsheet.</summary>
         private void Copy(string number)
         {
+            string text = number.Replace('−', '-');
+            Say(TryCopy(text) || TryCopy(text) ? "Copied" : "Could not copy");
+        }
+
+        private static bool TryCopy(string text)
+        {
             try
             {
-                Clipboard.SetText(number.Replace('−', '-'));
-                Say("Copied");
+                Clipboard.SetText(text);
+                return true;
             }
             catch (ExternalException)
             {
-                // Another program is holding the clipboard.
-                Say("Could not copy");
+                // Another program opened the clipboard at the same moment. That
+                // can happen after the text was stored, so look before giving up.
+                return ClipboardText() == text;
+            }
+        }
+
+        /// <summary>The copied text, empty for other content, or null while the clipboard is in use.</summary>
+        private static string? ClipboardText()
+        {
+            try
+            {
+                return Clipboard.GetText();
+            }
+            catch (ExternalException)
+            {
+                return null;
             }
         }
 
         private void PasteFromClipboard()
         {
-            string text;
-            try
-            {
-                text = Clipboard.GetText();
-            }
-            catch (ExternalException)
+            string? text = ClipboardText();
+            if (text == null)
             {
                 Say("Could not paste");
                 return;

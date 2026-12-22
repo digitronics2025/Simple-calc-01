@@ -115,6 +115,29 @@
         <Style x:Key="HistoryRow" TargetType="Button" BasedOn="{StaticResource Tool}">
             <Setter Property="Foreground" Value="{DynamicResource Text}" />
         </Style>
+        <!-- Windows' own scroll bar stays white in dark mode. -->
+        <Style x:Key="HistoryScrollBar" TargetType="ScrollBar">
+            <Setter Property="Width" Value="12" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Border Background="Transparent">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border Margin="3,0" CornerRadius="3" Background="{DynamicResource MutedText}" />
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <!-- One line of the display. Long numbers scroll sideways. -->
         <Style TargetType="ScrollViewer">
             <Setter Property="HorizontalScrollBarVisibility" Value="Hidden" />
@@ -133,13 +156,19 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <DockPanel Grid.Row="0">
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
             <Button x:Name="HistoryButton" Style="{StaticResource Tool}" Content="History" ToolTip="Ctrl+H" Click="OnHistoryClick" />
-            <Button DockPanel.Dock="Right" Style="{StaticResource Tool}" Content="Paste" ToolTip="Ctrl+V" Click="OnPasteClick" />
-            <Button DockPanel.Dock="Right" Style="{StaticResource Tool}" Content="Copy" ToolTip="Ctrl+C" Click="OnCopyClick" />
-            <TextBlock x:Name="MessageText" HorizontalAlignment="Center" VerticalAlignment="Center"
-                       FontSize="13" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource MutedText}" />
-        </DockPanel>
+            <TextBlock x:Name="MessageText" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       FontSize="12" TextAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource MutedText}" />
+            <Button Grid.Column="2" Style="{StaticResource Tool}" Content="Copy" ToolTip="Ctrl+C" Click="OnCopyClick" />
+            <Button Grid.Column="3" Style="{StaticResource Tool}" Content="Paste" ToolTip="Ctrl+V" Click="OnPasteClick" />
+        </Grid>
         <ScrollViewer x:Name="ExpressionScroll" Grid.Row="1" Height="32" AutomationProperties.Name="Expression">
             <TextBlock x:Name="ExpressionText" HorizontalAlignment="Right" VerticalAlignment="Center"
                        FontSize="17" Foreground="{DynamicResource MutedText}" />
@@ -186,34 +215,43 @@
             <local:KeyButton Grid.Row="4" Grid.Column="3" Key="=" Content="=" AutomationProperties.Name="Equals" Style="{StaticResource EqualsKey}" />
         </Grid>
         <!-- Shown in place of the keypad. Each row uses or copies one result. -->
-        <DockPanel x:Name="HistoryPanel" Grid.Row="3" Margin="0,8,0,0" Visibility="Collapsed">
-            <Button x:Name="ClearHistoryButton" DockPanel.Dock="Bottom" HorizontalAlignment="Center"
+        <Grid x:Name="HistoryPanel" Grid.Row="3" Margin="0,8,0,0" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock x:Name="HistoryEmptyText" Text="Finished calculations appear here." FontSize="14"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource MutedText}" />
+            <ScrollViewer x:Name="HistoryScroll" Style="{x:Null}" Focusable="False"
+                          VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
+                <ScrollViewer.Resources>
+                    <Style TargetType="ScrollBar" BasedOn="{StaticResource HistoryScrollBar}" />
+                </ScrollViewer.Resources>
+                <ItemsControl x:Name="HistoryList" Focusable="False" AutomationProperties.Name="History">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="4,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Button Style="{StaticResource HistoryRow}" HorizontalContentAlignment="Right" Click="OnUseRowClick"
+                                        AutomationProperties.Name="{Binding UseLabel}">
+                                    <StackPanel Margin="0,6">
+                                        <TextBlock Text="{Binding Expression, StringFormat='{}{0} ='}" FontSize="13" FontWeight="Normal"
+                                                   TextAlignment="Right" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Result}" FontSize="19" TextAlignment="Right" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Grid.Column="1" Style="{StaticResource Tool}" Content="Copy" Click="OnCopyRowClick"
+                                        AutomationProperties.Name="{Binding Result, StringFormat=Copy {0}}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <Button x:Name="ClearHistoryButton" Grid.Row="1" HorizontalAlignment="Center"
                     Style="{StaticResource ClearTool}" Content="Clear history" Click="OnClearHistoryClick" />
-            <Grid>
-                <TextBlock x:Name="HistoryEmptyText" Text="Finished calculations appear here." FontSize="14"
-                           HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource MutedText}" />
-                <ScrollViewer x:Name="HistoryScroll" Style="{x:Null}" Focusable="False"
-                              VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
-                    <ItemsControl x:Name="HistoryList" AutomationProperties.Name="History">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <DockPanel Margin="4,2">
-                                    <Button DockPanel.Dock="Right" Style="{StaticResource Tool}" Content="Copy" Click="OnCopyRowClick"
-                                            AutomationProperties.Name="{Binding Result, StringFormat=Copy {0}}" />
-                                    <Button Style="{StaticResource HistoryRow}" HorizontalContentAlignment="Right" Click="OnUseRowClick"
-                                            AutomationProperties.Name="{Binding UseLabel}">
-                                        <StackPanel Margin="0,6">
-                                            <TextBlock Text="{Binding Expression, StringFormat='{}{0} ='}" FontSize="13" FontWeight="Normal"
-                                                       TextAlignment="Right" TextWrapping="Wrap" />
-                                            <TextBlock Text="{Binding Result}" FontSize="19" TextAlignment="Right" TextWrapping="Wrap" />
-                                        </StackPanel>
-                                    </Button>
-                                </DockPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
-            </Grid>
-        </DockPanel>
+        </Grid>
     </Grid>
 </Window>
