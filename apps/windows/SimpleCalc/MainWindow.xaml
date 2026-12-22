@@ -123,6 +123,12 @@
                     <ControlTemplate TargetType="ScrollBar">
                         <Border Background="Transparent">
                             <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False" />
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False" />
+                                </Track.IncreaseRepeatButton>
                                 <Track.Thumb>
                                     <Thumb>
                                         <Thumb.Template>
@@ -144,6 +150,7 @@
             <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
             <Setter Property="PanningMode" Value="HorizontalOnly" />
             <Setter Property="Focusable" Value="True" />
+            <Setter Property="IsTabStop" Value="True" />
             <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
             <Setter Property="Margin" Value="8,0" />
             <EventSetter Event="PreviewMouseWheel" Handler="OnDisplayWheel" />
@@ -222,7 +229,7 @@
             </Grid.RowDefinitions>
             <TextBlock x:Name="HistoryEmptyText" Text="Finished calculations appear here." FontSize="14"
                        HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource MutedText}" />
-            <ScrollViewer x:Name="HistoryScroll" Style="{x:Null}" Focusable="False"
+            <ScrollViewer x:Name="HistoryScroll" Style="{x:Null}" Focusable="False" IsTabStop="False"
                           VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
                 <ScrollViewer.Resources>
                     <Style TargetType="ScrollBar" BasedOn="{StaticResource HistoryScrollBar}" />
