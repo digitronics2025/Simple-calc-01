@@ -9,6 +9,9 @@ const NUMBER = new RegExp(
   'i',
 );
 
+/** "2,500", but not "0,125", which nobody writes for 125. */
+const THOUSANDS_COMMA = /^[1-9][0-9]{0,2},[0-9]{3}$/;
+
 /** Longer text is not a number, and is not worth examining. */
 const MAX_LENGTH = 100;
 
@@ -21,14 +24,16 @@ function ungroup(whole: string): string | null {
 
 /**
  * The number as the calculator would type it, such as "-1234.56", or null when
- * the text is not one number. A single comma or point is the decimal mark, as
- * on the keypad: "1,234" is 1.234.
+ * the text is not one number. A comma before exactly three digits separates
+ * thousands, so "2,500" is 2500. Any other single comma, and every single
+ * point, is the decimal mark: "2,5", "0,125" and "2.500" have decimals. This
+ * calculator writes a point itself, so its own results always paste unchanged.
  */
 export function numberFromText(text: string): string | null {
   const plain = text
     .trim()
     .replace(/[\u200e\u200f\u061c]/g, '') // invisible text-direction marks
-    .replace(/[\u00a0\u2009\u202f]/g, ' ')
+    .replace(/[ \u00a0\u2000-\u200a\u202f\u3000]+/g, ' ')
     .replace(/[\u2212\u2013]/g, '-')
     .replace(/\u2019/g, "'");
   const match = plain.length > MAX_LENGTH ? null : NUMBER.exec(plain);
@@ -39,6 +44,7 @@ export function numberFromText(text: string): string | null {
   let mark = Math.max(body.lastIndexOf('.'), body.lastIndexOf(','));
   // The same mark twice separates thousands: "1.234.567".
   if (mark >= 0 && body.indexOf(body.charAt(mark)) !== mark) mark = -1;
+  if (THOUSANDS_COMMA.test(body)) mark = -1;
   const whole = ungroup(mark < 0 ? body : body.slice(0, mark));
   const fraction = mark < 0 ? '' : body.slice(mark + 1);
   if (whole === null || !/^[0-9]*$/.test(fraction)) return null;

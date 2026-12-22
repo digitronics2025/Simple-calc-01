@@ -23,15 +23,19 @@ namespace SimpleCalc.Calc
         /// <summary>Every separator must be the same one, with three digits after each.</summary>
         private static readonly Regex Grouped = new Regex(@"\A[0-9]{1,3}([., '])[0-9]{3}(?:\1[0-9]{3})*\z");
 
+        /// <summary>"2,500", but not "0,125", which nobody writes for 125.</summary>
+        private static readonly Regex ThousandsComma = new Regex(@"\A[1-9][0-9]{0,2},[0-9]{3}\z");
+
         /// <summary>
         /// The number as the calculator would type it, or null when the text is
-        /// not one number. A single comma or point is the decimal mark.
+        /// not one number. A comma before exactly three digits separates
+        /// thousands; any other single mark is the decimal mark.
         /// </summary>
         public static string? Read(string text)
         {
             string plain = text.Trim();
             plain = Regex.Replace(plain, "[\u200e\u200f\u061c]", ""); // invisible text-direction marks
-            plain = Regex.Replace(plain, "[\u00a0\u2009\u202f]", " ");
+            plain = Regex.Replace(plain, "[ \u00a0\u2000-\u200a\u202f\u3000]+", " ");
             plain = Regex.Replace(plain, "[\u2212\u2013]", "-").Replace('\u2019', '\'');
             if (plain.Length > MaxLength) return null;
             Match match = Number.Match(plain);
@@ -42,6 +46,7 @@ namespace SimpleCalc.Calc
             int mark = body.LastIndexOfAny(new[] { '.', ',' });
             // The same mark twice separates thousands: "1.234.567".
             if (mark >= 0 && body.IndexOf(body[mark]) != mark) mark = -1;
+            if (ThousandsComma.IsMatch(body)) mark = -1;
             string? whole = Ungroup(mark < 0 ? body : body.Substring(0, mark));
             string fraction = mark < 0 ? "" : body.Substring(mark + 1);
             if (whole == null || !fraction.All(IsDigit)) return null;

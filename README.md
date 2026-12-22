@@ -57,7 +57,8 @@ npm run typecheck  # TypeScript
 | `Ctrl+V` | Paste a number |
 
 Copied numbers may use spaces, commas or points and a currency, such as `1 234,56` or
-`2 490 DH`. A single comma or point is the decimal mark, so `1,234` is 1.234.
+`2 490 DH`. A comma before exactly three digits separates thousands, so
+`2,500` is 2500, while `2,5` and `2.500` have decimals.
 
 ## Layout
 

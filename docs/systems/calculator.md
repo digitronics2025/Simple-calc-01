@@ -64,7 +64,10 @@ Engine keys: `'0'`–`'9'`, `'.'`, `'+' '-' '*' '/'`, `'='`, `'clear'`, `'backsp
   - Takes exactly one number. Anything else changes nothing.
   - Spaces, commas, points or apostrophes may separate thousands, always in threes.
   - With both a comma and a point, the last one is the decimal mark.
-  - A single comma or point is the decimal mark: `1,234` is 1.234, not 1234.
+  - A single comma before exactly three digits separates thousands: `2,500` is 2500.
+    `0,125` and `1 234,567` have decimals.
+  - Any other single comma, and every single point, is the decimal mark. `2.500` is
+    2.5, because the calculator's own results use a point.
   - Allows a currency (MAD, DH, EUR, USD and their signs) and exponent form.
   - More than 40 digits are refused.
 - **Recall:** uses a result from the history at full precision, not its rounded
