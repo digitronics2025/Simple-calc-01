@@ -12,7 +12,10 @@ Simple Calc is an installable web app. Open its web address once while online, t
 - **Windows (Edge or Chrome):** use the install icon at the right of the address bar.
 - **Android (Chrome):** open the ⋮ menu and choose the install or Add to Home screen option.
 
-It then has its own icon and window, and opens with no network. How updates and
+There are also separate native apps, a Windows installer and an Android APK. See
+[docs/systems/native-apps.md](docs/systems/native-apps.md).
+
+The installed web app has its own icon and window, and opens with no network. How updates and
 offline storage work: [docs/systems/offline.md](docs/systems/offline.md).
 
 ## Run it
@@ -59,4 +62,7 @@ npm run typecheck  # TypeScript
 - `src/ui/` holds the DOM wiring: button clicks, keyboard mapping and rendering.
 - `public/` holds the install details (`manifest.webmanifest`) and the app icons.
 - `build/` holds the build step that writes the offline worker, `dist/sw.js`.
-- `test/` holds the Vitest suites.
+- `apps/windows/` and `apps/android/` hold the native apps, each with its own copy of
+  the calculation rules.
+- `test/` holds the Vitest suites, and in `test/shared/` the recorded cases that all
+  three versions must pass.

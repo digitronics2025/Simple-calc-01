@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The symbols of public/icons/icon.svg, inside the area every launcher shows. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <group
+        android:pivotX="256"
+        android:pivotY="240"
+        android:scaleX="0.7"
+        android:scaleY="0.7"
+        android:translateY="16">
+        <path
+            android:pathData="M176,128v96M128,176h96M288,176h96M142,302l68,68M210,302l-68,68M288,304h96M288,368h96"
+            android:strokeWidth="36"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round" />
+    </group>
+</vector>

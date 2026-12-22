@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Simple Calc</string>
+    <string name="key_clear">Clear</string>
+    <string name="key_negate">Change sign</string>
+    <string name="key_backspace">Delete last digit</string>
+    <string name="key_divide">Divide</string>
+    <string name="key_multiply">Multiply</string>
+    <string name="key_minus">Minus</string>
+    <string name="key_plus">Plus</string>
+    <string name="key_point">Decimal point</string>
+    <string name="key_equals">Equals</string>
+    <string name="divide_by_zero">Cannot divide by zero</string>
+    <string name="announce_equals">equals %1$s</string>
+    <string name="announce_cleared">cleared</string>
+</resources>
