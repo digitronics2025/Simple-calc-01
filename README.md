@@ -3,7 +3,17 @@
 A small calculator web app. It uses standard operator precedence (2 + 3 × 4 = 14)
 and exact decimal arithmetic (0.1 + 0.2 = 0.3). You can use it with touch, mouse or
 keyboard, on a phone or a desktop, in light or dark mode. It is a static site: no
-server, no accounts, no network calls.
+server and no accounts. After the first visit it needs no network.
+
+## Install it on Windows and Android
+
+Simple Calc is an installable web app. Open its web address once while online, then:
+
+- **Windows (Edge or Chrome):** use the install icon at the right of the address bar.
+- **Android (Chrome):** open the ⋮ menu and choose the install or Add to Home screen option.
+
+It then has its own icon and window, and opens with no network. How updates and
+offline storage work: [docs/systems/offline.md](docs/systems/offline.md).
 
 ## Run it
 
@@ -47,4 +57,6 @@ npm run typecheck  # TypeScript
   state machine. It is pure TypeScript with no DOM. See
   [docs/systems/calculator.md](docs/systems/calculator.md).
 - `src/ui/` holds the DOM wiring: button clicks, keyboard mapping and rendering.
+- `public/` holds the install details (`manifest.webmanifest`) and the app icons.
+- `build/` holds the build step that writes the offline worker, `dist/sw.js`.
 - `test/` holds the Vitest suites.

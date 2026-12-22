@@ -1,5 +1,6 @@
 import { type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { offline } from './build/offline.ts';
 
 /**
  * Adds a strict Content-Security-Policy to the built page only: the app loads
@@ -20,7 +21,7 @@ function contentSecurityPolicy(): Plugin {
 export default defineConfig({
   // Relative asset paths so dist/ works from any static host or sub-path.
   base: './',
-  plugins: [contentSecurityPolicy()],
+  plugins: [contentSecurityPolicy(), offline()],
   build: {
     outDir: 'dist',
     emptyOutDir: true,

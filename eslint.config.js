@@ -17,4 +17,8 @@ export default tseslint.config(
       eqeqeq: 'error',
     },
   },
+  {
+    files: ['build/service-worker.js'],
+    languageOptions: { globals: { ...globals.serviceworker, __FILES__: 'readonly' } },
+  },
 );
