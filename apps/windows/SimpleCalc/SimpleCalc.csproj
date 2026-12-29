@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    .NET Framework 4.8 is part of Windows 10 (1903 and later) and Windows 11, so
+    the app is one small .exe with nothing else to install.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>SimpleCalc</AssemblyName>
+    <RootNamespace>SimpleCalc</RootNamespace>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>1.1.0</Version>
+    <Product>Simple Calc</Product>
+    <AssemblyTitle>Simple Calc</AssemblyTitle>
+    <Description>A small calculator with exact decimal arithmetic. Works offline.</Description>
+    <Company>Dr. BADAWI Abdalsalam</Company>
+    <Copyright>Dr. BADAWI Abdalsalam, https://dr-badawi-abdalsalam.com/</Copyright>
+    <DebugType>none</DebugType>
+    <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.Numerics" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

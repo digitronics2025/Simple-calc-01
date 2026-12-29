@@ -1,6 +1,6 @@
 # Calculator
 
-Last verified: 2026-09-28
+Last verified: 2026-12-22
 
 ## Parts
 
@@ -8,6 +8,8 @@ Last verified: 2026-09-28
 |---|---|
 | [decimal.ts](../../src/calc/decimal.ts) | Exact numbers as normalized BigInt fractions `{n, d}`, with parsing, arithmetic and display formatting. It never converts to `Number`. |
 | [engine.ts](../../src/calc/engine.ts) | Pure, immutable state machine: `createState()`, `press(state, key)`, `getDisplay(state)`, and `evaluate(items)`. |
+| [paste.ts](../../src/calc/paste.ts) | `numberFromText(text)`: reads one number from copied text, or returns null. |
+| [history.ts](../../src/ui/history.ts) | Finished calculations, saved in this browser's local storage. |
 | [keys.ts](../../src/ui/keys.ts) | `keyFromEvent(event)`: maps a keyboard event to an engine `Key`, or null. |
 | [app.ts](../../src/ui/app.ts) | `mountCalculator(root)`: wires clicks and `keydown` to `press` and renders `getDisplay` with `textContent`. |
 
@@ -53,6 +55,32 @@ Engine keys: `'0'`–`'9'`, `'.'`, `'+' '-' '*' '/'`, `'='`, `'clear'`, `'backsp
   - A digit or `.` starts fresh.
   - C and Backspace clear.
   - Operators, ± and `=` are ignored.
+
+## Paste and recall
+
+- `paste(state, text)` and `recall(state, value)` replace the number being entered.
+  After `=` or an error they start a new calculation.
+- **Paste:**
+  - Takes exactly one number. Anything else changes nothing.
+  - Spaces, commas, points or apostrophes may separate thousands, always in threes.
+  - With both a comma and a point, the last one is the decimal mark.
+  - A single comma before exactly three digits separates thousands: `2,500` is 2500.
+    `0,125` and `1 234,567` have decimals.
+  - Any other single comma, and every single point, is the decimal mark. `2.500` is
+    2.5, because the calculator's own results use a point.
+  - Allows a currency (MAD, DH, EUR, USD and their signs) and exponent form.
+  - More than 40 digits are refused.
+- **Recall:** uses a result from the history at full precision, not its rounded
+  display. A digit or `.` then replaces it, and Backspace removes all of it.
+
+## Copy and history
+
+- Copied numbers have a plain `-`, so spreadsheets read them as numbers.
+- The history keeps the newest 100 finished calculations as exact fractions, on the
+  device only. Errors and a lone number followed by `=` are not kept.
+- While the history is open, Enter presses the focused button and Escape closes the
+  history. Any other calculator key closes it and is applied.
+- Clearing the history needs a second press.
 
 ## Display (`getDisplay`)
 

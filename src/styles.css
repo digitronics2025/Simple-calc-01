@@ -99,6 +99,44 @@ body {
   box-shadow: var(--calc-shadow);
 }
 
+/* Tools */
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: -0.5rem -0.5rem 0;
+}
+
+.tools__message {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.tool {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--operator-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tool:hover,
+.history__use:hover {
+  background: var(--key-bg);
+}
+
 /* Display */
 
 .display {
@@ -152,6 +190,79 @@ body {
   color: var(--error-text);
 }
 
+/* The history covers the keypad, so the calculator keeps its size. */
+
+.panels {
+  position: relative;
+}
+
+.history {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--calc-bg);
+}
+
+.history[hidden],
+.history [hidden] {
+  display: none;
+}
+
+.history__empty {
+  margin: auto;
+  color: var(--text-muted);
+}
+
+.history__list {
+  flex: 1;
+  margin: 0;
+  padding: 3px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.history__list li {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--function-bg);
+}
+
+.history__use {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.history__expression,
+.history__result {
+  display: block;
+}
+
+.history__expression {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.history__result {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.history__clear {
+  align-self: center;
+  color: var(--clear-text);
+}
+
 /* Keypad */
 
 .keypad {
@@ -190,6 +301,8 @@ body {
 }
 
 .key:focus-visible,
+.tool:focus-visible,
+.history__use:focus-visible,
 .display__expression:focus-visible,
 .display__result:focus-visible {
   outline: 3px solid var(--focus);

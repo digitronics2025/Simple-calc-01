@@ -2,7 +2,8 @@
 
 Last verified: 2026-12-22 (Chromium, against the built site under `wrangler dev`)
 
-One web app installs on both Windows and Android. There is no separate native app.
+This is the web app installed from the browser. The separate native apps are in
+[native-apps.md](native-apps.md).
 
 ## Parts
 

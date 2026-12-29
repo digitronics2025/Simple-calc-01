@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import html from '../index.html?raw';
 import { type Calculator, mountCalculator, resultSize } from '../src/ui/app';
 
@@ -25,6 +25,7 @@ function type(key: string, init: KeyboardEventInit = {}, target: EventTarget = d
 }
 
 beforeEach(() => {
+  localStorage.clear();
   const page = new DOMParser().parseFromString(html, 'text/html');
   document.body.innerHTML = page.body.innerHTML;
   root = document.querySelector<HTMLElement>('[data-calculator]') as HTMLElement;
@@ -191,5 +192,121 @@ describe('long numbers', () => {
     const digits = '123456789012345678901234567890';
     for (const digit of digits) type(digit);
     expect(expression()).toBe(digits);
+  });
+});
+
+describe('copy and paste', () => {
+  const clipboard = { writeText: vi.fn(), readText: vi.fn() };
+  const tool = (name: string) => root.querySelector<HTMLButtonElement>(`[data-tool="${name}"]`)?.click();
+  const message = () => root.querySelector('[data-message]')?.textContent;
+
+  beforeEach(() => {
+    vi.stubGlobal('navigator', { clipboard });
+    clipboard.writeText.mockReset().mockResolvedValue(undefined);
+    clipboard.readText.mockReset();
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('copies the result with a plain minus', async () => {
+    click('2', '-', '5', '=');
+    tool('copy');
+    await vi.waitFor(() => expect(message()).toBe('Copied'));
+    expect(clipboard.writeText).toHaveBeenCalledWith('-3');
+    expect(announcer()).toBe('Copied');
+  });
+
+  it('does not copy an error', () => {
+    click('5', '/', '0', '=');
+    tool('copy');
+    expect(message()).toBe('Nothing to copy');
+    expect(clipboard.writeText).not.toHaveBeenCalled();
+  });
+
+  it('pastes a number into the calculation', async () => {
+    click('2', '*');
+    clipboard.readText.mockResolvedValue('1 234,50 DH');
+    tool('paste');
+    await vi.waitFor(() => expect(message()).toBe('Pasted'));
+    expect(expression()).toBe('2 × 1234.50');
+    expect(result()).toBe('2469');
+  });
+
+  it('explains when nothing can be pasted', async () => {
+    click('7');
+    clipboard.readText.mockResolvedValue('hello');
+    tool('paste');
+    await vi.waitFor(() => expect(message()).toBe('No number to paste'));
+    clipboard.readText.mockRejectedValue(new Error('denied'));
+    tool('paste');
+    await vi.waitFor(() => expect(message()).toBe('Paste was blocked'));
+    expect(result()).toBe('7');
+  });
+
+  it('answers the keyboard copy and paste commands', () => {
+    const data = { getData: () => '0.5', setData: vi.fn() };
+    const send = (type: string) => {
+      const event = Object.assign(new Event(type, { bubbles: true, cancelable: true }), { clipboardData: data });
+      document.dispatchEvent(event);
+      return event;
+    };
+    expect(send('paste').defaultPrevented).toBe(true);
+    expect(result()).toBe('0.5');
+    expect(send('copy').defaultPrevented).toBe(true);
+    expect(data.setData).toHaveBeenCalledWith('text/plain', '0.5');
+  });
+});
+
+describe('history', () => {
+  const tool = (name: string) => root.querySelector<HTMLButtonElement>(`[data-tool="${name}"]`)?.click();
+  const panel = () => root.querySelector<HTMLElement>('[data-history]') as HTMLElement;
+  const rows = () => [...panel().querySelectorAll<HTMLButtonElement>('.history__use')];
+
+  it('lists finished calculations, newest first, and keeps them for next time', () => {
+    click('1', '/', '3', '=', '2', '+', '2', '=', '5', '=', '5', '/', '0', '=');
+    calculator.destroy();
+    calculator = mountCalculator(root);
+    tool('history');
+    expect(rows().map((row) => row.textContent)).toEqual(['2 + 2 =4', '1 ÷ 3 =0.333333333333']);
+  });
+
+  it('uses an earlier result at full precision', () => {
+    click('1', '/', '3', '=', '3', '*');
+    tool('history');
+    rows()[0]?.click();
+    expect(panel().hidden).toBe(true);
+    click('=');
+    expect(result()).toBe('1');
+  });
+
+  it('can be used and closed from the keyboard', () => {
+    click('1', '+', '1', '=');
+    tool('history');
+    expect(document.activeElement).toBe(rows()[0]);
+    expect(type('Enter', {}, rows()[0]).defaultPrevented).toBe(false);
+    type('Escape');
+    expect(panel().hidden).toBe(true);
+    expect(result()).toBe('2');
+    tool('history');
+    type('7');
+    expect(panel().hidden).toBe(true);
+    expect(result()).toBe('7');
+  });
+
+  it('is cleared only by a second press', () => {
+    click('1', '+', '1', '=');
+    tool('history');
+    tool('clear-history');
+    expect(rows()).toHaveLength(1);
+    tool('clear-history');
+    expect(rows()).toHaveLength(0);
+    expect(localStorage.getItem('simple-calc.history')).toBe('[]');
+  });
+
+  it('starts empty when the saved history is damaged', () => {
+    localStorage.setItem('simple-calc.history', '{"broken');
+    calculator.destroy();
+    calculator = mountCalculator(root);
+    tool('history');
+    expect(rows()).toHaveLength(0);
   });
 });

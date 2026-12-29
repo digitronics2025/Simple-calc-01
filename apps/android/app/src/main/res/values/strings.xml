@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Simple Calc</string>
+    <string name="key_clear">Clear</string>
+    <string name="key_negate">Change sign</string>
+    <string name="key_backspace">Delete last digit</string>
+    <string name="key_divide">Divide</string>
+    <string name="key_multiply">Multiply</string>
+    <string name="key_minus">Minus</string>
+    <string name="key_plus">Plus</string>
+    <string name="key_point">Decimal point</string>
+    <string name="key_equals">Equals</string>
+    <string name="history">History</string>
+    <string name="keypad">Keypad</string>
+    <string name="copy">Copy</string>
+    <string name="paste">Paste</string>
+    <string name="copy_result">Copy %1$s</string>
+    <string name="use_result">Use %1$s, from %2$s</string>
+    <string name="history_empty">Finished calculations appear here.</string>
+    <string name="history_clear">Clear history</string>
+    <string name="history_clear_confirm">Press again to clear</string>
+    <string name="copied">Copied</string>
+    <string name="pasted">Pasted</string>
+    <string name="nothing_to_copy">Nothing to copy</string>
+    <string name="no_number">No number to paste</string>
+    <string name="history_cleared">History cleared</string>
+    <string name="divide_by_zero">Cannot divide by zero</string>
+    <string name="announce_equals">equals %1$s</string>
+    <string name="announce_cleared">cleared</string>
+</resources>

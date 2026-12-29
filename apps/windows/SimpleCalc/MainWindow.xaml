@@ -1,0 +1,264 @@
+<Window x:Class="SimpleCalc.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:SimpleCalc"
+        Title="Simple Calc"
+        Width="360" Height="600" MinWidth="310" MinHeight="490"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Window}"
+        FontFamily="Segoe UI"
+        UseLayoutRounding="True"
+        InputMethod.IsInputMethodEnabled="False"
+        Stylus.IsPressAndHoldEnabled="False">
+    <Window.Resources>
+        <Style x:Key="FocusRing">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Rectangle Margin="-3" RadiusX="14" RadiusY="14" StrokeThickness="3" Stroke="{DynamicResource Focus}" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="local:KeyButton">
+            <Setter Property="Background" Value="{DynamicResource Key}" />
+            <Setter Property="HoverBackground" Value="{DynamicResource KeyHover}" />
+            <Setter Property="Foreground" Value="{DynamicResource KeyText}" />
+            <Setter Property="HoverForeground" Value="{DynamicResource KeyHoverText}" />
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Margin" Value="4" />
+            <Setter Property="MinWidth" Value="44" />
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="local:KeyButton">
+                        <Border x:Name="Face" CornerRadius="12" BorderThickness="1"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{DynamicResource KeyBorder}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Face" Property="Background" Value="{Binding HoverBackground, RelativeSource={RelativeSource TemplatedParent}}" />
+                                <Setter Property="Foreground" Value="{Binding HoverForeground, RelativeSource={RelativeSource Self}}" />
+                            </Trigger>
+                            <Trigger Property="IsLit" Value="True">
+                                <Setter TargetName="Face" Property="Background" Value="{Binding HoverBackground, RelativeSource={RelativeSource TemplatedParent}}" />
+                                <Setter Property="Foreground" Value="{Binding HoverForeground, RelativeSource={RelativeSource Self}}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Face" Property="Margin" Value="2" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <EventSetter Event="Click" Handler="OnKeyClick" />
+        </Style>
+        <Style x:Key="FunctionKey" TargetType="local:KeyButton" BasedOn="{StaticResource {x:Type local:KeyButton}}">
+            <Setter Property="Background" Value="{DynamicResource Function}" />
+            <Setter Property="HoverBackground" Value="{DynamicResource FunctionHover}" />
+            <Setter Property="Foreground" Value="{DynamicResource KeyText}" />
+            <Setter Property="HoverForeground" Value="{DynamicResource KeyHoverText}" />
+            <Setter Property="FontSize" Value="20" />
+        </Style>
+        <Style x:Key="ClearKey" TargetType="local:KeyButton" BasedOn="{StaticResource {x:Type local:KeyButton}}">
+            <Setter Property="Background" Value="{DynamicResource Function}" />
+            <Setter Property="HoverBackground" Value="{DynamicResource FunctionHover}" />
+            <Setter Property="Foreground" Value="{DynamicResource Clear}" />
+            <Setter Property="HoverForeground" Value="{DynamicResource ClearHover}" />
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="OperatorKey" TargetType="local:KeyButton" BasedOn="{StaticResource {x:Type local:KeyButton}}">
+            <Setter Property="Background" Value="{DynamicResource Operator}" />
+            <Setter Property="HoverBackground" Value="{DynamicResource OperatorHover}" />
+            <Setter Property="Foreground" Value="{DynamicResource OperatorText}" />
+            <Setter Property="HoverForeground" Value="{DynamicResource OperatorHoverText}" />
+            <Setter Property="FontSize" Value="26" />
+        </Style>
+        <Style x:Key="EqualsKey" TargetType="local:KeyButton" BasedOn="{StaticResource {x:Type local:KeyButton}}">
+            <Setter Property="Background" Value="{DynamicResource Equals}" />
+            <Setter Property="HoverBackground" Value="{DynamicResource EqualsHover}" />
+            <Setter Property="Foreground" Value="{DynamicResource EqualsText}" />
+            <Setter Property="HoverForeground" Value="{DynamicResource EqualsHoverText}" />
+            <Setter Property="FontSize" Value="26" />
+        </Style>
+        <!-- A text button. -->
+        <Style x:Key="Tool" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource OperatorText}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="MinHeight" Value="40" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Face" CornerRadius="10" Padding="10,0" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Face" Property="Background" Value="{DynamicResource KeyHover}" />
+                                <Setter Property="Foreground" Value="{DynamicResource ToolHoverText}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ClearTool" TargetType="Button" BasedOn="{StaticResource Tool}">
+            <Setter Property="Foreground" Value="{DynamicResource Clear}" />
+        </Style>
+        <Style x:Key="HistoryRow" TargetType="Button" BasedOn="{StaticResource Tool}">
+            <Setter Property="Foreground" Value="{DynamicResource Text}" />
+        </Style>
+        <!-- Windows' own scroll bar stays white in dark mode. -->
+        <Style x:Key="HistoryScrollBar" TargetType="ScrollBar">
+            <Setter Property="Width" Value="12" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Border Background="Transparent">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False" />
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False" />
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border Margin="3,0" CornerRadius="3" Background="{DynamicResource MutedText}" />
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- One line of the display. Long numbers scroll sideways. -->
+        <Style TargetType="ScrollViewer">
+            <Setter Property="HorizontalScrollBarVisibility" Value="Hidden" />
+            <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+            <Setter Property="PanningMode" Value="HorizontalOnly" />
+            <Setter Property="Focusable" Value="True" />
+            <Setter Property="IsTabStop" Value="True" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+            <Setter Property="Margin" Value="8,0" />
+            <EventSetter Event="PreviewMouseWheel" Handler="OnDisplayWheel" />
+        </Style>
+    </Window.Resources>
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button x:Name="HistoryButton" Style="{StaticResource Tool}" Content="History" ToolTip="Ctrl+H" Click="OnHistoryClick" />
+            <TextBlock x:Name="MessageText" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       FontSize="12" TextAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource MutedText}" />
+            <Button Grid.Column="2" Style="{StaticResource Tool}" Content="Copy" ToolTip="Ctrl+C" Click="OnCopyClick" />
+            <Button Grid.Column="3" Style="{StaticResource Tool}" Content="Paste" ToolTip="Ctrl+V" Click="OnPasteClick" />
+        </Grid>
+        <ScrollViewer x:Name="ExpressionScroll" Grid.Row="1" Height="32" AutomationProperties.Name="Expression">
+            <TextBlock x:Name="ExpressionText" HorizontalAlignment="Right" VerticalAlignment="Center"
+                       FontSize="17" Foreground="{DynamicResource MutedText}" />
+        </ScrollViewer>
+        <ScrollViewer x:Name="ResultScroll" Grid.Row="2" Height="68" AutomationProperties.Name="Result">
+            <TextBlock x:Name="ResultText" HorizontalAlignment="Right" VerticalAlignment="Center"
+                       FontWeight="SemiBold" />
+        </ScrollViewer>
+        <!-- Spoken by screen readers only: results, errors and clearing. -->
+        <TextBlock x:Name="Announcer" Grid.Row="2" Width="1" Height="1" Opacity="0" IsHitTestVisible="False"
+                   HorizontalAlignment="Left" VerticalAlignment="Top" AutomationProperties.LiveSetting="Polite" />
+        <Grid x:Name="Keypad" Grid.Row="3" Margin="0,8,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition />
+                <RowDefinition />
+                <RowDefinition />
+                <RowDefinition />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition />
+                <ColumnDefinition />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <local:KeyButton Grid.Row="0" Grid.Column="0" Key="C" Content="C" AutomationProperties.Name="Clear" Style="{StaticResource ClearKey}" />
+            <local:KeyButton Grid.Row="0" Grid.Column="1" Key="N" Content="±" AutomationProperties.Name="Change sign" Style="{StaticResource FunctionKey}" />
+            <local:KeyButton Grid.Row="0" Grid.Column="2" Key="B" Content="⌫" AutomationProperties.Name="Delete last digit" Style="{StaticResource FunctionKey}" />
+            <local:KeyButton Grid.Row="0" Grid.Column="3" Key="/" Content="÷" AutomationProperties.Name="Divide" Style="{StaticResource OperatorKey}" />
+            <local:KeyButton Grid.Row="1" Grid.Column="0" Key="7" Content="7" />
+            <local:KeyButton Grid.Row="1" Grid.Column="1" Key="8" Content="8" />
+            <local:KeyButton Grid.Row="1" Grid.Column="2" Key="9" Content="9" />
+            <local:KeyButton Grid.Row="1" Grid.Column="3" Key="*" Content="×" AutomationProperties.Name="Multiply" Style="{StaticResource OperatorKey}" />
+            <local:KeyButton Grid.Row="2" Grid.Column="0" Key="4" Content="4" />
+            <local:KeyButton Grid.Row="2" Grid.Column="1" Key="5" Content="5" />
+            <local:KeyButton Grid.Row="2" Grid.Column="2" Key="6" Content="6" />
+            <local:KeyButton Grid.Row="2" Grid.Column="3" Key="-" Content="−" AutomationProperties.Name="Minus" Style="{StaticResource OperatorKey}" />
+            <local:KeyButton Grid.Row="3" Grid.Column="0" Key="1" Content="1" />
+            <local:KeyButton Grid.Row="3" Grid.Column="1" Key="2" Content="2" />
+            <local:KeyButton Grid.Row="3" Grid.Column="2" Key="3" Content="3" />
+            <local:KeyButton Grid.Row="3" Grid.Column="3" Key="+" Content="+" AutomationProperties.Name="Plus" Style="{StaticResource OperatorKey}" />
+            <local:KeyButton Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" Key="0" Content="0" />
+            <local:KeyButton Grid.Row="4" Grid.Column="2" Key="." Content="." AutomationProperties.Name="Decimal point" />
+            <local:KeyButton Grid.Row="4" Grid.Column="3" Key="=" Content="=" AutomationProperties.Name="Equals" Style="{StaticResource EqualsKey}" />
+        </Grid>
+        <!-- Shown in place of the keypad. Each row uses or copies one result. -->
+        <Grid x:Name="HistoryPanel" Grid.Row="3" Margin="0,8,0,0" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock x:Name="HistoryEmptyText" Text="Finished calculations appear here." FontSize="14"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource MutedText}" />
+            <ScrollViewer x:Name="HistoryScroll" Style="{x:Null}" Focusable="False" IsTabStop="False"
+                          VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
+                <ScrollViewer.Resources>
+                    <Style TargetType="ScrollBar" BasedOn="{StaticResource HistoryScrollBar}" />
+                </ScrollViewer.Resources>
+                <ItemsControl x:Name="HistoryList" Focusable="False" AutomationProperties.Name="History">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="4,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Button Style="{StaticResource HistoryRow}" HorizontalContentAlignment="Right" Click="OnUseRowClick"
+                                        AutomationProperties.Name="{Binding UseLabel}">
+                                    <StackPanel Margin="0,6">
+                                        <TextBlock Text="{Binding Expression, StringFormat='{}{0} ='}" FontSize="13" FontWeight="Normal"
+                                                   TextAlignment="Right" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Result}" FontSize="19" TextAlignment="Right" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Grid.Column="1" Style="{StaticResource Tool}" Content="Copy" Click="OnCopyRowClick"
+                                        AutomationProperties.Name="{Binding Result, StringFormat=Copy {0}}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <Button x:Name="ClearHistoryButton" Grid.Row="1" HorizontalAlignment="Center"
+                    Style="{StaticResource ClearTool}" Content="Clear history" Click="OnClearHistoryClick" />
+        </Grid>
+    </Grid>
+</Window>
