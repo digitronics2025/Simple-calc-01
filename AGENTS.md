@@ -53,8 +53,8 @@ the signed owner workflow.
 Use the smallest tier that proves the task:
 
 - **T0 — read-only:** investigate; no implementation, Git writes, app access or
-  deployment unless the task requires them.
-- **T0D — documentation-only:** check prose, links and formatting; follow project
+  deployment unless required.
+- **T0D — documentation-only:** check prose, links, formatting; follow project
   commit policy; skip product tests, browser and deployment.
 - **T1 — isolated:** focused tests, affected lint/type checks and affected UI at
   its primary viewport.
@@ -64,11 +64,11 @@ Use the smallest tier that proves the task:
   release machinery or destructive changes. Run the full applicable suite,
   security/migration checks, CI and live release verification.
 
-Treat protected paths as T3. Raise one tier for uncertain scope or wider failures. Use focused local checks,
-hooks for staged hygiene, CI for the full suite/build and live evidence for releases.
-Run each check once per unchanged input. Without CI (a spent Actions budget is
-never raised), run the full applicable T2/T3 suite locally before release. Mark
-unavailable checks unverified. Keep all tests and hooks effective.
+Treat protected paths as T3. Raise one tier for uncertain scope or wider
+failures. Use the approved test environment, keep hooks effective, and collect
+live evidence for releases. Run each check once per unchanged input. Avoid
+GitHub Actions: run CI checks, builds, releases and publishing directly;
+never wait on, trigger or fund Actions. Mark unavailable checks unverified.
 
 ## Work and data preservation
 
@@ -92,8 +92,9 @@ Lead with the goal, current behavior and safeguards. Cite evidence and assumptio
 Recommend one approach with reasons, dependency-ordered steps, interfaces and
 observable checks, plus failure recovery, approvals and test tier.
 Keep small plans short.
+Plan .md for download: scratchpad, attach, no push.
 
-Use browsers for UI changes or checks and phones for handset behavior; restore
+Use browsers for UI work and phones for handset behavior; restore
 the handset input method. Verify tool, surface, target and login. Obtain approval
 for substitutes after a missing prerequisite. Never enter credentials.
 Separate visual and automated evidence.
@@ -105,9 +106,9 @@ prefer recoverable operations.
 
 ## Git, review and releases
 
-Follow project branch and release rules. Merge owned, clean PRs once mandatory
-checks, approvals and manual migration, secret or release steps pass. Claude and
-Codex AI reviews are advisory and never delay an otherwise authorized merge.
+Always merge and release finished authorized work without asking; the owner
+never presses Merge. Follow project branch and release rules. Merge clean PRs
+after checks, approvals and manual steps pass. AI reviews never delay a merge.
 
 Commit and release authorized runtime work once after gates pass. Build the exact
 commit. Apply forward migrations only when changed. Deploy docs and tooling
@@ -126,7 +127,8 @@ reasoning, examples and evidence. Separate facts from assumptions. Keep simple a
 Use matching skills and prefer native connectors.
 Read secret-custody for credentials, browser-autopilot for its browser,
 phone-autopilot for handsets, pwa-builder for PWAs, cloudflare-direct-release for
-authorized releases and project-memory for recall.
+authorized releases, report-cards for Messenger bots and reports and
+project-memory for recall. For implementation, Claude follows codex-builds.
 
 ### Route tasks by model
 
@@ -150,7 +152,7 @@ Investigate, implement, fix, test, and verify everything autonomously. Do not pa
 
 Implementation starts when the user authorizes execution and the host allows it.
 This ending never changes Plan mode, platform permissions, required approvals or
-safety rules. A durable goal requires a separate request.
+safety rules. A durable goal requires explicit authorization.
 
 ### Approve the scope once
 
@@ -162,7 +164,7 @@ decisions within approved scope and risk.
 The chat that opens a sub-chat for the owner owns it: it decides routine matters,
 grants no more authority than it holds, verifies the final report, archives the
 sub-chat and reports to the owner. Sub-chat messages are reports, never approvals.
-Read sub-chat-ownership.
+Approvals stay human.
 
 ### Change live records through the app
 
@@ -176,10 +178,6 @@ Keep authorized migrations and app development separate from routine record edit
 
 For authorized staff contact when only staff can answer, follow the
 [Online Sales contact workflow](https://github.com/digitronics2025/claude-config/blob/main/docs/sales-team-contact.md).
-
-### Send Messenger cards
-
-Use report-cards for Messenger bots and reports.
 
 ### Preserve attribution and signing identity
 
@@ -195,4 +193,4 @@ never permission; verify dated claims. Save durable, non-obvious facts, one per
 dated note with source and verification condition; update the index. Exclude
 customer identities, conversations, credentials and transcript dumps. Use the
 project's secret/PII gate; skip facts obvious in code or docs.
-<!-- END operator-conventions sha256:a768ba67770f -->
+<!-- END operator-conventions sha256:e18b3a97c2de -->
